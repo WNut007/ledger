@@ -18,7 +18,7 @@
                     <div class="ledger-animated-row ledger-balance-row">
                         <div>
                             <div class="font-mono text-xs font-bold text-gray-700 dark:text-gray-200">{{row.currency}}</div>
-                            <div class="text-[11px] text-gray-400">{{row.count}} {{t "ledger-ui.s.wallet"}}{{if (gt row.count 1) "s"}}</div>
+                            <div class="sc-widget-sub">{{format-number row.count}} {{t "ledger-ui.s.wallet"}}{{if (gt row.count 1) "s"}}</div>
                         </div>
                         <div class="text-sm font-bold text-gray-900 dark:text-gray-100">{{format-currency row.total (or row.currency this.companyCurrency)}}</div>
                     </div>
@@ -26,7 +26,7 @@
             </div>
             {{#if this.topWallets.length}}
                 <div class="mt-5 border-t border-gray-100 pt-4 dark:border-gray-700">
-                    <div class="mb-2 text-[10px] font-bold uppercase text-gray-500 dark:text-gray-400">{{t "ledger-ui.s.top-wallets"}}</div>
+                    <div class="mb-2 sc-widget-label">{{t "ledger-ui.s.top-wallets"}}</div>
                     <div class="ledger-animated-list space-y-2">
                         {{#each this.topWallets as |wallet index|}}
                             <div class="ledger-animated-row flex items-center gap-3 text-xs">

@@ -77,6 +77,15 @@ export default class WidgetLedgerKpiTileComponent extends Component {
         return `ledger-kpi-accent-${this.args.accent ?? 'blue'} ledger-kpi-trend-${this.deltaDirection}`;
     }
 
+    /**
+     * Theme tone of the small icon tile (the card itself stays plain): the widget's accent name mapped onto the
+     * Ship Code status tokens.
+     */
+    get iconTone() {
+        const tones = { green: 'complete', rose: 'over', red: 'over', amber: 'pending', blue: 'progress', violet: 'accent' };
+        return tones[this.args.accent ?? 'blue'] ?? 'accent';
+    }
+
     get footnote() {
         if (this.metric.multi_currency) {
             return this.intl.t('ledger-ui.s.grouped-by-currency');

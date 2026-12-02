@@ -759,3 +759,136 @@ body[data-theme='dark'] .ledger-report-link:hover {
         width: 100%;
     }
 }
+
+/* ── Ship Code theme (tokens from ember-ui layout/themes.css; follows Light Paper / Slate / Midnight) ───────
+   KPI cards are plain surface + border; colour only on the small icon tile (.sc-icon-tile--<tone>). Labels use
+   .sc-widget-label / .sc-widget-sub. Selected toggles are an accent tint, never a solid fill. */
+.ledger-dashboard-widget,
+body[data-theme] .ledger-dashboard-widget {
+    border-color: var(--border);
+    background-color: var(--surface);
+    color: var(--text);
+}
+
+.ledger-kpi-tile,
+.ledger-kpi-tile[class*='ledger-kpi-accent-'],
+.ledger-gateway-kpi-tile,
+.ledger-gateway-kpi-tile[class*='ledger-gateway-kpi-accent-'],
+body[data-theme] .ledger-kpi-tile[class*='ledger-kpi-accent-'],
+body[data-theme] .ledger-gateway-kpi-tile[class*='ledger-gateway-kpi-accent-'] {
+    border-color: var(--border);
+    background-color: var(--surface);
+    background-image: none;
+    box-shadow: var(--shadow-sm);
+}
+
+.ledger-kpi-tile:hover,
+.ledger-gateway-kpi-tile:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.ledger-kpi-value,
+body[data-theme] .ledger-kpi-value {
+    color: var(--text);
+}
+
+.ledger-kpi-delta,
+body[data-theme] .ledger-kpi-delta {
+    color: var(--text-dim);
+    background-color: var(--surface-3);
+}
+
+.ledger-kpi-trend-good .ledger-kpi-delta,
+body[data-theme] .ledger-kpi-trend-good .ledger-kpi-delta {
+    color: var(--complete);
+    background-color: var(--complete-bg);
+}
+
+.ledger-kpi-trend-bad .ledger-kpi-delta,
+body[data-theme] .ledger-kpi-trend-bad .ledger-kpi-delta {
+    color: var(--over);
+    background-color: color-mix(in srgb, var(--over) 12%, transparent);
+}
+
+.ledger-gateway-kpi-tile .ledger-gateway-kpi-icon,
+body[data-theme] .ledger-gateway-kpi-tile .ledger-gateway-kpi-icon {
+    color: var(--text-dim);
+    background-color: var(--surface-3);
+}
+
+.ledger-gateway-kpi-accent-blue .ledger-gateway-kpi-icon,
+body[data-theme] .ledger-gateway-kpi-accent-blue .ledger-gateway-kpi-icon {
+    color: var(--progress);
+    background-color: var(--progress-bg);
+}
+
+.ledger-gateway-kpi-accent-green .ledger-gateway-kpi-icon,
+body[data-theme] .ledger-gateway-kpi-accent-green .ledger-gateway-kpi-icon {
+    color: var(--complete);
+    background-color: var(--complete-bg);
+}
+
+.ledger-gateway-kpi-accent-amber .ledger-gateway-kpi-icon,
+body[data-theme] .ledger-gateway-kpi-accent-amber .ledger-gateway-kpi-icon {
+    color: var(--pending);
+    background-color: var(--pending-bg);
+}
+
+.ledger-gateway-kpi-accent-rose .ledger-gateway-kpi-icon,
+body[data-theme] .ledger-gateway-kpi-accent-rose .ledger-gateway-kpi-icon {
+    color: var(--over);
+    background-color: color-mix(in srgb, var(--over) 12%, transparent);
+}
+
+/* Widget header: same label rule as the Fleet-Ops widgets */
+.ledger-widget-header,
+body[data-theme] .ledger-widget-header {
+    border-bottom-color: var(--border);
+}
+
+.ledger-widget-title,
+body[data-theme] .ledger-widget-title {
+    color: var(--text-dim);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+.ledger-widget-subtitle,
+body[data-theme] .ledger-widget-subtitle {
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* Period switcher: selected = accent tint */
+.ledger-period-switcher button,
+body[data-theme] .ledger-period-switcher button {
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.ledger-period-switcher button:hover,
+body[data-theme] .ledger-period-switcher button:hover {
+    color: var(--text);
+    background-color: var(--surface-3);
+}
+
+.ledger-period-switcher button.active,
+body[data-theme] .ledger-period-switcher button.active {
+    background-color: var(--accent-bg);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.ledger-progress-track,
+body[data-theme] .ledger-progress-track {
+    background-color: var(--surface-3);
+}
+
+.ledger-progress-bar {
+    background-color: var(--accent);
+}
