@@ -339,15 +339,16 @@ export default {
 
         widgetService.registerDashboard('ledger');
         widgetService.registerWidgets('ledger', widgets);
-        // Ledger's widgets on the shared default dashboard. `order` places them among every
-        // extension's widgets (see fleet-ops' registerWidgets for the whole layout):
+        // Ledger's widgets in the shared dashboard's widget picker. Not placed by default (phase 3: the
+        // fleet-ops overview owns the default layout), so they are registered as copies with
+        // default:false; Ledger's own dashboard keeps them as defaults. `order` (where they used to sit):
         //   20       Revenue, in the top KPI row beside Radar (10) and Active Orders (30)
         //   41-44    Expenses, Net Income, Outstanding AR, Overdue AR: the second KPI row
         //   150/165  Recent Financial Activity (10 rows) with Cash Flow Summary (9) under it,
         //            beside the console's Blog (160, 13 rows) and GitHub card (170, 6 rows).
         //            Cash Flow comes after the Blog so it lands under Activity, not beside it.
         // Ledger's own dashboard above keeps its full set, unordered.
-        widgetService.registerWidgets('dashboard', [
+        const sharedDashboardWidgets = [
             getWidgetById('ledger-kpi-revenue', (widget) => widget.setOption('order', 20)),
             getWidgetById('ledger-kpi-expenses', (widget) => widget.setOption('order', 41)),
             getWidgetById('ledger-kpi-net-income', (widget) => widget.setOption('order', 42)),
@@ -359,6 +360,10 @@ export default {
             getWidgetById('ledger-cash-flow-summary', (widget) => {
                 widget.withGridOptions({ w: 6, minW: 5, h: 9, minH: 8 }).setOption('order', 165);
             }),
-        ]);
+        ];
+        widgetService.registerWidgets(
+            'dashboard',
+            sharedDashboardWidgets.map((widget) => ({ ...widget.toObject(), default: false }))
+        );
     },
 };
