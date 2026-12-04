@@ -384,7 +384,7 @@ body[data-theme='dark'] .ledger-gateway-kpi-accent-rose .ledger-gateway-kpi-icon
     color: #111827;
     font-size: 1.55rem;
     font-weight: 800;
-    line-height: 1.05;
+    line-height: 1.3; /* Thai tone marks and the baht sign need room when the value is truncated */
 }
 
 body[data-theme='dark'] .ledger-kpi-value {
