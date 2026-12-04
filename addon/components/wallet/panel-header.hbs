@@ -1,31 +1,26 @@
-<div class="px-4 py-2" ...attributes>
-    <div class="flex flex-1 flex-row items-start justify-between">
-        <div class="flex flex-col">
-            <h1 class="text-gray-900 dark:text-white font-semibold text-lg">{{n-a @resource.name}}</h1>
-            <div class="flex flex-row items-center space-x-2 mt-0.5">
-                <Badge @status={{@resource.status}}>{{titleize @resource.status}}</Badge>
-                <Badge @status="info" @hideStatusDot={{true}}>{{n-a @resource.currency}}</Badge>
-                {{#if @resource.is_frozen}}
-                    <Badge @color="blue">{{t "ledger-ui.s.frozen"}}</Badge>
-                {{/if}}
-            </div>
-        </div>
-        <div class="next-view-header-right f-child-items-start">
-            <Layout::Resource::Panel::HeaderActions
-                @resource={{@resource}}
-                @saveTask={{@saveTask}}
-                @saveOptions={{@saveOptions}}
-                @saveDisabled={{@saveDisabled}}
-                @pojoResource={{@pojoResource}}
-                @authSchema={{@authSchema}}
-                @actionButtons={{@actionButtons}}
-                @onPressCancel={{@onPressCancel}}
-            >
-                <div class="flex flex-col items-end mr-2">
-                    <span class="text-lg font-bold text-gray-900 dark:text-white">{{format-currency @resource.balance @resource.currency}}</span>
-                    <span class="text-xs text-gray-500">{{t "ledger-ui.s.balance-2"}}</span>
-                </div>
-            </Layout::Resource::Panel::HeaderActions>
-        </div>
-    </div>
-</div>
+{{! Shared drawer header (phase 3 part 9a.4/9a.5): wallet tile, name + status tag ("Active" → ใช้งาน via the status
+    map), frozen tag, currency + balance as meta chips; header buttons: labelled actions · ⋯ (freeze last, red) · close. }}
+<Layout::Resource::Panel::Identity
+    @resource={{@resource}}
+    @title={{@resource.name}}
+    @icon="wallet"
+    @status={{@resource.status}}
+    @saveTask={{@saveTask}}
+    @saveOptions={{@saveOptions}}
+    @saveDisabled={{@saveDisabled}}
+    @pojoResource={{@pojoResource}}
+    @authSchema={{@authSchema}}
+    @actionButtons={{@actionButtons}}
+    @onPressCancel={{@onPressCancel}}
+    ...attributes
+>
+    <:badges>
+        {{#if @resource.is_frozen}}
+            <Badge @status="frozen" @text={{t "ledger-ui.s.frozen"}} />
+        {{/if}}
+    </:badges>
+    <:meta>
+        <MetaChip @faIcon="coins" @text={{@resource.currency}} />
+        <MetaChip @faIcon="wallet" @text={{if @resource.currency (concat (t "ledger-ui.s.balance-2") " " (format-currency @resource.balance @resource.currency))}} />
+    </:meta>
+</Layout::Resource::Panel::Identity>

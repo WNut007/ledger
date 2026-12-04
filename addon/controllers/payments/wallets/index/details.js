@@ -24,10 +24,9 @@ export default class PaymentsWalletsIndexDetailsController extends Controller {
             { id: 'transfer-funds', label: this.intl.t('ledger-ui.s.transfer'), icon: 'exchange-alt', helpText: this.intl.t('ledger-ui.s.transfer-funds-from-this-wallet-to-another-walle'), onClick: this.transferFunds },
             {
                 id: 'toggle-freeze',
-                label: frozen ? 'Unfreeze' : 'Freeze',
+                label: frozen ? this.intl.t('ledger-ui.s.unfreeze-wallet') : this.intl.t('ledger-ui.s.freeze-wallet'),
                 icon: frozen ? 'unlock' : 'lock',
                 type: frozen ? 'default' : 'danger',
-                helpText: frozen ? 'Unfreeze this wallet to allow debits.' : 'Freeze this wallet to block all debits.',
                 onClick: frozen ? this.unfreezeWallet : this.freezeWallet,
             },
         ];

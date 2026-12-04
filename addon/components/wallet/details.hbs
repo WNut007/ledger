@@ -35,7 +35,7 @@
 
             <div class="field-info-container">
                 <div class="field-name">{{t "ledger-ui.s.frozen"}}</div>
-                <div class="field-value">{{if @resource.is_frozen "Yes" "No"}}</div>
+                <div class="field-value">{{if @resource.is_frozen (t "common.yes") (t "common.no")}}</div>
             </div>
 
             <div class="col-span-2 text-[11px] uppercase tracking-wide text-gray-500 font-semibold mt-3">
@@ -83,12 +83,12 @@
 
             <div class="field-info-container">
                 <div class="field-name">{{t "ledger-ui.s.created"}}</div>
-                <div class="field-value">{{n-a @resource.createdAt}}</div>
+                <div class="field-value">{{n-a (format-table-date @resource.created_at)}}</div>
             </div>
 
             <div class="field-info-container">
                 <div class="field-name">{{t "ledger-ui.s.last-updated"}}</div>
-                <div class="field-value">{{n-a @resource.updatedAt}}</div>
+                <div class="field-value">{{n-a (format-table-date @resource.updated_at)}}</div>
             </div>
 
         </div>

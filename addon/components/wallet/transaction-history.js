@@ -20,7 +20,7 @@ export default class WalletTransactionHistoryComponent extends Component {
         return [
             {
                 label: this.intl.t('column.date'),
-                valuePath: 'createdAtShort',
+                valuePath: 'createdAt', // the shared table cell shows raw created_at as "24 พ.ย. 2026 06:46" (part 9a.3)
                 resizable: true,
                 sortable: false,
             },

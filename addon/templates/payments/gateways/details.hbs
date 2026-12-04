@@ -21,7 +21,7 @@
                         </div>
                         <div class="mt-2 flex flex-wrap gap-2 text-xs text-gray-500 dark:text-gray-300">
                             <span>{{t "ledger-ui.s.webhook"}} {{if @model.webhook_url "configured" "not registered"}}</span>
-                            <span>{{t "ledger-ui.s.created-2"}} {{n-a @model.createdAtShort}}</span>
+                            <span>{{t "ledger-ui.s.created-2"}} {{n-a (format-table-date @model.created_at)}}</span>
                             <span>{{t "ledger-ui.s.updated"}} {{n-a @model.updatedAtShort}}</span>
                         </div>
                     </div>
