@@ -3,7 +3,7 @@
     @resource="template"
     @title={{t "ledger-ui.s.invoice-templates"}}
     @searchQuery={{this.query}}
-    @onSearch={{fn (mut this.query)}}
+    @onSearch={{pick "target.value" (fn (mut this.query))}}
     @data={{@model}}
     @columns={{this.columns}}
     @page={{this.page}}
