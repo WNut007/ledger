@@ -33,9 +33,16 @@ export default class PaymentsGatewaysDetailsController extends Controller {
 
     get actionButtons() {
         return [
-            { id: 'edit-gateway', label: this.intl.t('ledger-ui.s.edit'), icon: 'pencil', helpText: this.intl.t('ledger-ui.s.edit-this-payment-gateway-configuration'), onClick: this.editGateway },
+            {
+                id: 'edit-gateway',
+                label: this.intl.t('ledger-ui.s.edit'),
+                icon: 'pencil',
+                helpText: this.intl.t('ledger-ui.s.edit-this-payment-gateway-configuration'),
+                onClick: this.editGateway,
+            },
             {
                 id: 'delete-gateway',
+                permission: 'ledger delete gateway',
                 label: this.intl.t('ledger-ui.s.delete'),
                 icon: 'trash',
                 type: 'danger',

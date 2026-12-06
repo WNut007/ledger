@@ -21,6 +21,7 @@ export default class AccountingJournalIndexDetailsController extends Controller 
         return [
             {
                 id: 'delete-entry',
+                permission: 'ledger delete journal',
                 label: this.intl.t('ledger-ui.s.delete'),
                 icon: 'trash',
                 type: 'danger',

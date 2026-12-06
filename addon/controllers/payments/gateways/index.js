@@ -42,6 +42,7 @@ export default class PaymentsGatewaysIndexController extends Controller {
             },
             {
                 id: 'create',
+                permission: 'ledger create gateway',
                 text: this.intl.t('common.new'),
                 type: 'primary',
                 icon: 'plus',
@@ -55,6 +56,7 @@ export default class PaymentsGatewaysIndexController extends Controller {
         return [
             {
                 id: 'bulk-delete',
+                permission: 'ledger delete gateway',
                 label: this.intl.t('common.delete-selected-count', { count: selected.length }),
                 class: 'text-red-500',
                 fn: this.gatewayActions.bulkDelete,

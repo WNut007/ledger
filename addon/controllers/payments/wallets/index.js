@@ -55,6 +55,7 @@ export default class PaymentsWalletsIndexController extends Controller {
         return [
             {
                 id: 'bulk-delete',
+                permission: 'ledger delete wallet',
                 label: this.intl.t('common.delete-selected-count', { count: selected.length }),
                 class: 'text-red-500',
                 fn: this.walletActions.bulkDelete,

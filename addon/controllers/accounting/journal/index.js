@@ -27,6 +27,7 @@ export default class AccountingJournalIndexController extends Controller {
             },
             {
                 id: 'create',
+                permission: 'ledger create journal',
                 text: this.intl.t('common.new'),
                 type: 'primary',
                 icon: 'plus',
@@ -40,6 +41,7 @@ export default class AccountingJournalIndexController extends Controller {
         return [
             {
                 id: 'bulk-delete',
+                permission: 'ledger delete journal',
                 label: this.intl.t('common.delete-selected-count', { count: selected.length }),
                 class: 'text-red-500',
                 fn: this.journalActions.bulkDelete,

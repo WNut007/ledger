@@ -26,6 +26,7 @@ export default class BillingInvoiceTemplatesIndexController extends Controller {
             },
             {
                 id: 'create',
+                permission: 'ledger create invoice-template',
                 text: this.intl.t('common.new'),
                 type: 'primary',
                 icon: 'plus',
@@ -39,6 +40,7 @@ export default class BillingInvoiceTemplatesIndexController extends Controller {
         return [
             {
                 id: 'bulk-delete',
+                permission: 'ledger delete invoice-template',
                 label: this.intl.t('common.delete-selected-count', { count: selected.length }),
                 class: 'text-red-500',
                 fn: this.invoiceTemplateActions.bulkDelete,
