@@ -13,7 +13,7 @@
             </InputGroup>
 
             <InputGroup @name={{t "ledger-ui.s.entry-date"}}>
-                <Input @value={{@resource.entry_date}} @type="date" class="w-full form-input" disabled={{cannot-write @resource}} />
+                <DatePicker @value={{@resource.entry_date}} @onChange={{fn (mut @resource.entry_date)}} class="w-full form-input" disabled={{cannot-write @resource}} />
             </InputGroup>
 
             <InputGroup @name={{t "ledger-ui.s.type"}}>
