@@ -17,7 +17,7 @@ export default class AccountingJournalIndexEditRoute extends Route {
     }
 
     beforeModel() {
-        if (this.abilities.cannot('ledger update journal-entry')) {
+        if (this.abilities.cannot('ledger update journal')) {
             this.notifications.warning(this.intl.t('common.unauthorized-access'));
             return this.hostRouter.transitionTo('console.ledger.accounting.journal.index');
         }
