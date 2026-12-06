@@ -80,7 +80,10 @@ export default class SettingsInvoiceController extends Controller {
 
     @task *loadTemplates() {
         try {
-            const templates = yield this.store.query('ledger-invoice-template', {
+            // Part 10: invoice templates are core 'template' records with context_type ledger-invoice (as on the
+            // Invoice Templates page); 'ledger-invoice-template' has no adapter or API route (GET /int/v1/ledger-invoice-templates 404).
+            const templates = yield this.store.query('template', {
+                context_type: 'ledger-invoice',
                 limit: 100,
                 sort: 'name',
             });
