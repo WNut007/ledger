@@ -1,6 +1,8 @@
 import Controller from '@ember/controller';
 import { inject as service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
+import { task, timeout } from 'ember-concurrency';
+import { set } from '@ember/object';
 
 export default class BillingInvoiceTemplatesIndexController extends Controller {
     @service invoiceTemplateActions;
@@ -132,5 +134,13 @@ export default class BillingInvoiceTemplatesIndexController extends Controller {
                 ],
             },
         ];
+    }
+
+    /** Search box: one request after typing stops for 300 ms (shared SearchInput shows the spinner / count). */
+    @task({ restartable: true }) *searchTask(event) {
+        const value = event?.target?.value ?? '';
+        yield timeout(300);
+        if (Number(this.page) > 1) set(this, 'page', 1);
+        set(this, 'query', value || null);
     }
 }
