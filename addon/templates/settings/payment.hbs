@@ -1,22 +1,13 @@
-<Layout::Section::Header @title={{t "ledger-ui.s.payment-settings"}}>
-    <Button
-        @type="primary"
-        @size="sm"
-        @icon="save"
-        @text={{t "ledger-ui.s.save-changes"}}
-        @onClick={{perform this.saveSettings}}
-        @disabled={{this.saveSettings.isRunning}}
-        @isLoading={{or this.saveSettings.isRunning this.getSettings.isRunning}}
-    />
-</Layout::Section::Header>
+{{! cc-review-1 §9: shared settings form — toolbar card + muted line, no header save; sticky bar when changed. }}
+<Layout::Section::Header @title={{t "ledger-ui.s.payment-settings"}} @subtitle={{t "ledger-ui.s.st.payment-subtitle"}} @subtitleClass="sc-page-subtitle" />
 
 <Layout::Section::Body class="overflow-y-scroll h-full">
-    <div class="container mx-auto h-screen">
-        <div class="max-w-3xl my-10 mx-auto space-y-6">
+    {{#if this.settingsLoaded}}
+        <Layout::Settings::Form @values={{this.settingsPayload}} @ready={{not this.getSettings.isRunning}} @onSave={{this.save}} @onReset={{this.reset}} data-test-ledger-payment-settings>
 
             {{! ── Default Gateway ─────────────────────────────────────────────── }}
-            <ContentPanel @title={{t "ledger-ui.s.default-payment-gateway"}} @open={{true}} @wrapperClass="bordered-classic">
-                <InputGroup @name={{t "ledger-ui.s.default-gateway"}} @helpText={{t "ledger-ui.s.the-gateway-used-for-all-invoice-payments-unless"}}>
+            <Layout::Settings::Section @icon="credit-card" @title={{t "ledger-ui.s.default-payment-gateway"}} @description={{t "ledger-ui.s.st.gateway-desc"}}>
+                <Layout::Settings::Row @label={{t "ledger-ui.s.default-gateway"}} @help={{t "ledger-ui.s.the-gateway-used-for-all-invoice-payments-unless"}}>
                     <div class="fleetbase-model-select fleetbase-power-select ember-model-select">
                         <PowerSelect
                             @options={{this.availableGateways}}
@@ -48,39 +39,31 @@
                             {{t "ledger-ui.s.to-enable-online-payments"}}
                         </div>
                     {{/unless}}
-                </InputGroup>
-            </ContentPanel>
+                </Layout::Settings::Row>
+            </Layout::Settings::Section>
 
             {{! ── Payment Behaviour ───────────────────────────────────────────── }}
-            <ContentPanel @title={{t "ledger-ui.s.payment-behaviour"}} @open={{true}} @wrapperClass="bordered-classic">
-                <InputGroup @name={{t "ledger-ui.s.allow-partial-payments"}}>
-                    <Toggle
-                        @isToggled={{this.allow_partial_payments}}
-                        @label={{t "ledger-ui.s.allow-customers-to-pay-a-portion-of-the-invoice"}}
-                        @onToggle={{fn (mut this.allow_partial_payments)}}
-                    />
-                </InputGroup>
+            <Layout::Settings::Section @icon="wallet" @title={{t "ledger-ui.s.payment-behaviour"}} @description={{t "ledger-ui.s.st.behaviour-desc"}}>
+                <Layout::Settings::Row @label={{t "ledger-ui.s.allow-partial-payments"}} @help={{t "ledger-ui.s.allow-customers-to-pay-a-portion-of-the-invoice"}}>
+                    <Toggle @isToggled={{this.allow_partial_payments}} aria-label={{t "ledger-ui.s.allow-partial-payments"}} @onToggle={{fn (mut this.allow_partial_payments)}} />
+                </Layout::Settings::Row>
 
-                <InputGroup @name={{t "ledger-ui.s.auto-apply-wallet-credit"}}>
-                    <Toggle
-                        @isToggled={{this.auto_apply_wallet_credit}}
-                        @label={{t "ledger-ui.s.automatically-apply-available-wallet-balance-tow"}}
-                        @onToggle={{fn (mut this.auto_apply_wallet_credit)}}
-                    />
-                </InputGroup>
-            </ContentPanel>
+                <Layout::Settings::Row @label={{t "ledger-ui.s.auto-apply-wallet-credit"}} @help={{t "ledger-ui.s.automatically-apply-available-wallet-balance-tow"}}>
+                    <Toggle @isToggled={{this.auto_apply_wallet_credit}} aria-label={{t "ledger-ui.s.auto-apply-wallet-credit"}} @onToggle={{fn (mut this.auto_apply_wallet_credit)}} />
+                </Layout::Settings::Row>
+            </Layout::Settings::Section>
 
             {{! ── Notifications ───────────────────────────────────────────────── }}
-            <ContentPanel @title={{t "ledger-ui.s.payment-notifications"}} @open={{true}} @wrapperClass="bordered-classic">
-                <InputGroup @name={{t "ledger-ui.s.send-payment-receipt"}}>
-                    <Toggle
-                        @isToggled={{this.send_payment_receipt}}
-                        @label={{t "ledger-ui.s.email-a-payment-receipt-to-the-customer-automati"}}
-                        @onToggle={{fn (mut this.send_payment_receipt)}}
-                    />
-                </InputGroup>
-            </ContentPanel>
+            <Layout::Settings::Section @icon="envelope" @title={{t "ledger-ui.s.payment-notifications"}} @description={{t "ledger-ui.s.st.receipt-desc"}}>
+                <Layout::Settings::Row @label={{t "ledger-ui.s.send-payment-receipt"}} @help={{t "ledger-ui.s.email-a-payment-receipt-to-the-customer-automati"}}>
+                    <Toggle @isToggled={{this.send_payment_receipt}} aria-label={{t "ledger-ui.s.send-payment-receipt"}} @onToggle={{fn (mut this.send_payment_receipt)}} />
+                </Layout::Settings::Row>
+            </Layout::Settings::Section>
+        </Layout::Settings::Form>
+    {{else}}
+        <div class="flex items-center justify-center py-12">
+            <Spinner />
         </div>
-        <Spacer @height="600px" />
-    </div>
+    {{/if}}
+    <Spacer @height="200px" />
 </Layout::Section::Body>

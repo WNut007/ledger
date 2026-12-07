@@ -108,6 +108,22 @@ invoice:
 
 ledger-ui:
     s:
+        st:
+          default-currency-placeholder: 'Default: {currency}'
+          invoice-subtitle: 'Numbering, currency, text and template for new invoices'
+          numbering-desc: How new invoices are numbered
+          currency-terms-desc: The currency and payment terms filled in for you
+          text-desc: Text pre-filled on every new invoice
+          template-desc: How new invoices look
+          automation-desc: What happens when an invoice is created
+          payment-subtitle: 'Payment gateway, partial payments and receipts'
+          gateway-desc: The online payment gateway used by default
+          behaviour-desc: How invoices are paid
+          receipt-desc: Receipts sent to customers
+          accounting-subtitle: 'Base currency, fiscal year and the accounts used for automatic postings'
+          fiscal-desc: The reporting currency and the month the fiscal year starts
+          accounts-desc: 'Accounts used when posting invoices, payments and expenses'
+          journal-desc: Posting to the general ledger
         tx-credit: "Credit"
         tx-debit: "Debit"
         tx-dispatch: "Dispatch"

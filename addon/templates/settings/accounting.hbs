@@ -1,36 +1,29 @@
-<Layout::Section::Header @title={{t "ledger-ui.s.accounting-settings"}}>
-    <Button
-        @type="primary"
-        @size="sm"
-        @icon="save"
-        @text={{t "ledger-ui.s.save-changes"}}
-        @onClick={{perform this.saveSettings}}
-        @disabled={{this.saveSettings.isRunning}}
-        @isLoading={{or this.saveSettings.isRunning this.getSettings.isRunning}}
-    />
-</Layout::Section::Header>
+{{! cc-review-1 §9: shared settings form — toolbar card + muted line, no header save; sticky bar when changed. }}
+<Layout::Section::Header @title={{t "ledger-ui.s.accounting-settings"}} @subtitle={{t "ledger-ui.s.st.accounting-subtitle"}} @subtitleClass="sc-page-subtitle" />
 
 <Layout::Section::Body class="overflow-y-scroll h-full">
-    <div class="container mx-auto h-screen">
-        <div class="max-w-3xl my-10 mx-auto space-y-6">
+    {{#if this.settingsLoaded}}
+        <Layout::Settings::Form @values={{this.settingsPayload}} @ready={{not this.getSettings.isRunning}} @onSave={{this.save}} @onReset={{this.reset}} data-test-ledger-accounting-settings>
 
             {{! ── Base Currency & Fiscal Year ────────────────────────────────────── }}
-            <ContentPanel @title={{t "ledger-ui.s.currency-fiscal-year"}} @open={{true}} @wrapperClass="bordered-classic">
-                <InputGroup @name={{t "ledger-ui.s.base-currency"}} @helpText={{t "ledger-ui.s.the-reporting-currency-for-all-financial-stateme"}}>
+            <Layout::Settings::Section @icon="calendar" @title={{t "ledger-ui.s.currency-fiscal-year"}} @description={{t "ledger-ui.s.st.fiscal-desc"}}>
+                <Layout::Settings::Row @label={{t "ledger-ui.s.base-currency"}} @help={{t "ledger-ui.s.the-reporting-currency-for-all-financial-stateme"}}>
                     <CurrencySelect
                         @currency={{this.effectiveCurrency}}
                         @currencyData={{this.selectedCurrency}}
                         @onCurrencyChange={{this.onSelectCurrency}}
                         @triggerClass="form-select form-input"
-                        @placeholder={{concat "Default: " this.companyCurrency}}
+                        @placeholder={{t "ledger-ui.s.st.default-currency-placeholder" currency=this.companyCurrency}}
                         @allowClear={{true}}
                     />
                     {{#unless this.base_currency}}
-                        <p class="text-xs text-gray-400 mt-1">{{t "ledger-ui.s.using-organisation-default"}}{{this.companyCurrency}}{{t "ledger-ui.s.select-a-currency-above-to-override"}}</p>
+                        <p class="text-xs text-gray-400 mt-1">{{t "ledger-ui.s.using-organisation-default"}}{{this.companyCurrency}}{{t
+                                "ledger-ui.s.select-a-currency-above-to-override"
+                            }}</p>
                     {{/unless}}
-                </InputGroup>
+                </Layout::Settings::Row>
 
-                <InputGroup @name={{t "ledger-ui.s.fiscal-year-start-month"}} @helpText={{t "ledger-ui.s.the-month-in-which-your-organisation-s-fiscal-ye"}}>
+                <Layout::Settings::Row @label={{t "ledger-ui.s.fiscal-year-start-month"}} @help={{t "ledger-ui.s.the-month-in-which-your-organisation-s-fiscal-ye"}}>
                     <div class="fleetbase-model-select fleetbase-power-select ember-model-select">
                         <PowerSelect
                             @options={{this.fiscalYearMonthOptions}}
@@ -43,16 +36,16 @@
                             <div class="text-sm">{{opt.label}}</div>
                         </PowerSelect>
                     </div>
-                </InputGroup>
-            </ContentPanel>
+                </Layout::Settings::Row>
+            </Layout::Settings::Section>
 
             {{! ── Default Accounts ────────────────────────────────────────────────── }}
-            <ContentPanel @title={{t "ledger-ui.s.default-accounts"}} @open={{true}} @wrapperClass="bordered-classic">
-                <div class="text-xs text-gray-500 mb-3">
+            <Layout::Settings::Section @icon="book" @title={{t "ledger-ui.s.default-accounts"}} @description={{t "ledger-ui.s.st.accounts-desc"}}>
+                <p class="sc-settings-note">
                     {{t "ledger-ui.s.these-accounts-are-used-automatically-when-posti"}}
-                </div>
+                </p>
 
-                <InputGroup @name={{t "ledger-ui.s.default-revenue-account"}} @helpText={{t "ledger-ui.s.applied-to-income-line-items-on-invoices-and-sal"}}>
+                <Layout::Settings::Row @label={{t "ledger-ui.s.default-revenue-account"}} @help={{t "ledger-ui.s.applied-to-income-line-items-on-invoices-and-sal"}}>
                     <div class="fleetbase-model-select fleetbase-power-select ember-model-select">
                         <PowerSelect
                             @options={{this.revenueAccounts}}
@@ -71,9 +64,9 @@
                             </div>
                         </PowerSelect>
                     </div>
-                </InputGroup>
+                </Layout::Settings::Row>
 
-                <InputGroup @name={{t "ledger-ui.s.default-expense-account"}} @helpText={{t "ledger-ui.s.applied-to-cost-and-expense-line-items-on-bills"}}>
+                <Layout::Settings::Row @label={{t "ledger-ui.s.default-expense-account"}} @help={{t "ledger-ui.s.applied-to-cost-and-expense-line-items-on-bills"}}>
                     <div class="fleetbase-model-select fleetbase-power-select ember-model-select">
                         <PowerSelect
                             @options={{this.expenseAccounts}}
@@ -92,9 +85,9 @@
                             </div>
                         </PowerSelect>
                     </div>
-                </InputGroup>
+                </Layout::Settings::Row>
 
-                <InputGroup @name={{t "ledger-ui.s.default-accounts-receivable-ar-account"}} @helpText={{t "ledger-ui.s.the-asset-account-that-tracks-money-owed-to-your"}}>
+                <Layout::Settings::Row @label={{t "ledger-ui.s.default-accounts-receivable-ar-account"}} @help={{t "ledger-ui.s.the-asset-account-that-tracks-money-owed-to-your"}}>
                     <div class="fleetbase-model-select fleetbase-power-select ember-model-select">
                         <PowerSelect
                             @options={{this.arAccounts}}
@@ -113,9 +106,9 @@
                             </div>
                         </PowerSelect>
                     </div>
-                </InputGroup>
+                </Layout::Settings::Row>
 
-                <InputGroup @name={{t "ledger-ui.s.default-accounts-payable-ap-account"}} @helpText={{t "ledger-ui.s.the-liability-account-that-tracks-money-your-org"}}>
+                <Layout::Settings::Row @label={{t "ledger-ui.s.default-accounts-payable-ap-account"}} @help={{t "ledger-ui.s.the-liability-account-that-tracks-money-your-org"}}>
                     <div class="fleetbase-model-select fleetbase-power-select ember-model-select">
                         <PowerSelect
                             @options={{this.apAccounts}}
@@ -134,20 +127,20 @@
                             </div>
                         </PowerSelect>
                     </div>
-                </InputGroup>
-            </ContentPanel>
+                </Layout::Settings::Row>
+            </Layout::Settings::Section>
 
             {{! ── Journal Entry Behaviour ────────────────────────────────────────────── }}
-            <ContentPanel @title={{t "ledger-ui.s.journal-entry-behaviour"}} @open={{true}} @wrapperClass="bordered-classic">
-                <InputGroup @name={{t "ledger-ui.s.auto-post-journal-entries"}}>
-                    <Toggle
-                        @isToggled={{this.auto_post_journal_entries}}
-                        @label={{t "ledger-ui.s.automatically-post-journal-entries-to-the-genera"}}
-                        @onToggle={{fn (mut this.auto_post_journal_entries)}}
-                    />
-                </InputGroup>
-            </ContentPanel>
+            <Layout::Settings::Section @icon="notebook" @title={{t "ledger-ui.s.journal-entry-behaviour"}} @description={{t "ledger-ui.s.st.journal-desc"}}>
+                <Layout::Settings::Row @label={{t "ledger-ui.s.auto-post-journal-entries"}} @help={{t "ledger-ui.s.automatically-post-journal-entries-to-the-genera"}}>
+                    <Toggle @isToggled={{this.auto_post_journal_entries}} aria-label={{t "ledger-ui.s.auto-post-journal-entries"}} @onToggle={{fn (mut this.auto_post_journal_entries)}} />
+                </Layout::Settings::Row>
+            </Layout::Settings::Section>
+        </Layout::Settings::Form>
+    {{else}}
+        <div class="flex items-center justify-center py-12">
+            <Spinner />
         </div>
-        <Spacer @height="600px" />
-    </div>
+    {{/if}}
+    <Spacer @height="200px" />
 </Layout::Section::Body>

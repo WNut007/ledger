@@ -13,6 +13,8 @@ export default class SettingsAccountingController extends Controller {
     @service currentUser;
 
     // ── Tracked settings fields ───────────────────────────────────────────────
+    /** True once the stored settings are loaded (the settings form baselines then). */
+    @tracked settingsLoaded = false;
     @tracked base_currency = null; // null = "use company default"
     @tracked fiscal_year_start_month = 1;
     @tracked auto_post_journal_entries = false;
@@ -115,31 +117,41 @@ export default class SettingsAccountingController extends Controller {
         } catch (error) {
             this.notifications.serverError(error);
         }
+        this.settingsLoaded = true;
+    }
+
+    /** What the settings form tracks and what บันทึก sends. */
+    get settingsPayload() {
+        return {
+            // Persist null when no override chosen so backend knows
+            // to fall back to company default on future reads.
+            base_currency: this.base_currency || null,
+            fiscal_year_start_month: this.fiscal_year_start_month,
+            auto_post_journal_entries: this.auto_post_journal_entries,
+            default_revenue_account_uuid: this.default_revenue_account_uuid,
+            default_expense_account_uuid: this.default_expense_account_uuid,
+            default_ar_account_uuid: this.default_ar_account_uuid,
+            default_ap_account_uuid: this.default_ap_account_uuid,
+        };
+    }
+
+    /** cc-review-1 §9 Layout::Settings::Form: true = saved (the form shows "บันทึกแล้ว"); false keeps the bar. */
+    @action async save() {
+        try {
+            await this.fetch.post('settings/accounting-settings', { accountingSettings: this.settingsPayload }, { namespace: 'ledger/int/v1' });
+            return true;
+        } catch (error) {
+            this.notifications.serverError(error);
+            return false;
+        }
+    }
+
+    @action reset() {
+        return this.getSettings.perform();
     }
 
     @task *saveSettings() {
-        try {
-            yield this.fetch.post(
-                'settings/accounting-settings',
-                {
-                    accountingSettings: {
-                        // Persist null when no override chosen so backend knows
-                        // to fall back to company default on future reads.
-                        base_currency: this.base_currency || null,
-                        fiscal_year_start_month: this.fiscal_year_start_month,
-                        auto_post_journal_entries: this.auto_post_journal_entries,
-                        default_revenue_account_uuid: this.default_revenue_account_uuid,
-                        default_expense_account_uuid: this.default_expense_account_uuid,
-                        default_ar_account_uuid: this.default_ar_account_uuid,
-                        default_ap_account_uuid: this.default_ap_account_uuid,
-                    },
-                },
-                { namespace: 'ledger/int/v1' }
-            );
-            this.notifications.success(this.intl.t('ledger-ui.s.accounting-settings-saved'));
-        } catch (error) {
-            this.notifications.serverError(error);
-        }
+        if (yield this.save()) this.notifications.success(this.intl.t('ledger-ui.s.accounting-settings-saved'));
     }
 
     // ── Actions ───────────────────────────────────────────────────────────────

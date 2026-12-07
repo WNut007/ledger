@@ -1,43 +1,36 @@
-<Layout::Section::Header @title={{t "ledger-ui.s.invoice-settings"}}>
-    <Button
-        @type="primary"
-        @size="sm"
-        @icon="save"
-        @text={{t "ledger-ui.s.save-changes"}}
-        @onClick={{perform this.saveSettings}}
-        @disabled={{this.saveSettings.isRunning}}
-        @isLoading={{or this.saveSettings.isRunning this.getSettings.isRunning}}
-    />
-</Layout::Section::Header>
+{{! cc-review-1 §9: shared settings form — toolbar card + muted line, no header save; sticky bar when changed. }}
+<Layout::Section::Header @title={{t "ledger-ui.s.invoice-settings"}} @subtitle={{t "ledger-ui.s.st.invoice-subtitle"}} @subtitleClass="sc-page-subtitle" />
 
 <Layout::Section::Body class="overflow-y-scroll h-full">
-    <div class="container mx-auto h-screen">
-        <div class="max-w-3xl my-10 mx-auto space-y-6">
+    {{#if this.settingsLoaded}}
+        <Layout::Settings::Form @values={{this.settingsPayload}} @ready={{not this.getSettings.isRunning}} @onSave={{this.save}} @onReset={{this.reset}} data-test-ledger-invoice-settings>
 
             {{! ── Numbering ──────────────────────────────────────────────────── }}
-            <ContentPanel @title={{t "ledger-ui.s.invoice-numbering"}} @open={{true}} @wrapperClass="bordered-classic">
-                <InputGroup @name={{t "ledger-ui.s.invoice-number-prefix"}} @helpText={{t "ledger-ui.s.this-prefix-is-prepended-to-every-new-invoice-nu"}}>
+            <Layout::Settings::Section @icon="hash" @title={{t "ledger-ui.s.invoice-numbering"}} @description={{t "ledger-ui.s.st.numbering-desc"}}>
+                <Layout::Settings::Row @label={{t "ledger-ui.s.invoice-number-prefix"}} @help={{t "ledger-ui.s.this-prefix-is-prepended-to-every-new-invoice-nu"}}>
                     <Input @value={{this.invoice_prefix}} @type="text" class="w-full form-input" placeholder="INV" />
-                </InputGroup>
-            </ContentPanel>
+                </Layout::Settings::Row>
+            </Layout::Settings::Section>
 
             {{! ── Currency & Payment Terms ────────────────────────────────────── }}
-            <ContentPanel @title={{t "ledger-ui.s.currency-payment-terms"}} @open={{true}} @wrapperClass="bordered-classic">
-                <InputGroup @name={{t "ledger-ui.s.default-currency"}} @helpText={{t "ledger-ui.s.the-currency-applied-to-new-invoices-unless-over"}}>
+            <Layout::Settings::Section @icon="currency-circle-dollar" @title={{t "ledger-ui.s.currency-payment-terms"}} @description={{t "ledger-ui.s.st.currency-terms-desc"}}>
+                <Layout::Settings::Row @label={{t "ledger-ui.s.default-currency"}} @help={{t "ledger-ui.s.the-currency-applied-to-new-invoices-unless-over"}}>
                     <CurrencySelect
                         @currency={{this.effectiveCurrency}}
                         @currencyData={{this.selectedCurrency}}
                         @onCurrencyChange={{this.onSelectCurrency}}
                         @triggerClass="form-select form-input"
-                        @placeholder={{concat "Default: " this.companyCurrency}}
+                        @placeholder={{t "ledger-ui.s.st.default-currency-placeholder" currency=this.companyCurrency}}
                         @allowClear={{true}}
                     />
                     {{#unless this.default_currency}}
-                        <p class="text-xs text-gray-400 mt-1">{{t "ledger-ui.s.using-organisation-default"}}{{this.companyCurrency}}{{t "ledger-ui.s.select-a-currency-above-to-override"}}</p>
+                        <p class="text-xs text-gray-400 mt-1">{{t "ledger-ui.s.using-organisation-default"}}{{this.companyCurrency}}{{t
+                                "ledger-ui.s.select-a-currency-above-to-override"
+                            }}</p>
                     {{/unless}}
-                </InputGroup>
+                </Layout::Settings::Row>
 
-                <InputGroup @name={{t "ledger-ui.s.default-payment-terms"}} @helpText={{t "ledger-ui.s.number-of-days-after-the-invoice-date-that-payme"}}>
+                <Layout::Settings::Row @label={{t "ledger-ui.s.default-payment-terms"}} @help={{t "ledger-ui.s.number-of-days-after-the-invoice-date-that-payme"}}>
                     <div class="fleetbase-model-select fleetbase-power-select ember-model-select">
                         <PowerSelect
                             @options={{this.paymentTermsOptions}}
@@ -50,26 +43,23 @@
                             <div class="text-sm">{{opt.label}}</div>
                         </PowerSelect>
                     </div>
-                </InputGroup>
-            </ContentPanel>
+                </Layout::Settings::Row>
+            </Layout::Settings::Section>
 
             {{! ── Default Text ─────────────────────────────────────────────────── }}
-            <ContentPanel @title={{t "ledger-ui.s.default-invoice-text"}} @open={{true}} @wrapperClass="bordered-classic">
-                <InputGroup @name={{t "ledger-ui.s.default-notes"}} @helpText={{t "ledger-ui.s.these-notes-appear-at-the-bottom-of-every-new-in"}}>
+            <Layout::Settings::Section @icon="text-align-left" @title={{t "ledger-ui.s.default-invoice-text"}} @description={{t "ledger-ui.s.st.text-desc"}}>
+                <Layout::Settings::Row @label={{t "ledger-ui.s.default-notes"}} @help={{t "ledger-ui.s.these-notes-appear-at-the-bottom-of-every-new-in"}}>
                     <Textarea @value={{this.default_notes}} class="w-full form-input" rows="3" placeholder={{t "ledger-ui.s.e-g-thank-you-for-your-business"}} />
-                </InputGroup>
+                </Layout::Settings::Row>
 
-                <InputGroup @name={{t "ledger-ui.s.default-terms-conditions"}} @helpText={{t "ledger-ui.s.standard-terms-pre-filled-on-every-new-invoice"}}>
+                <Layout::Settings::Row @label={{t "ledger-ui.s.default-terms-conditions"}} @help={{t "ledger-ui.s.standard-terms-pre-filled-on-every-new-invoice"}}>
                     <Textarea @value={{this.default_terms}} class="w-full form-input" rows="3" placeholder={{t "ledger-ui.s.e-g-payment-is-due-within-30-days-of-the-invoice"}} />
-                </InputGroup>
-            </ContentPanel>
+                </Layout::Settings::Row>
+            </Layout::Settings::Section>
 
             {{! ── Default Template ─────────────────────────────────────────────── }}
-            <ContentPanel @title={{t "ledger-ui.s.default-invoice-template"}} @open={{true}} @wrapperClass="bordered-classic">
-                <InputGroup
-                    @name={{t "ledger-ui.s.default-template"}}
-                    @helpText={{t "ledger-ui.s.the-invoice-template-applied-to-all-new-invoices"}}
-                >
+            <Layout::Settings::Section @icon="file-text" @title={{t "ledger-ui.s.default-invoice-template"}} @description={{t "ledger-ui.s.st.template-desc"}}>
+                <Layout::Settings::Row @label={{t "ledger-ui.s.default-template"}} @help={{t "ledger-ui.s.the-invoice-template-applied-to-all-new-invoices"}}>
                     <div class="fleetbase-model-select fleetbase-power-select ember-model-select">
                         <PowerSelect
                             @options={{this.availableTemplates}}
@@ -96,20 +86,20 @@
                             {{t "ledger-ui.s.to-enable-custom-invoice-branding"}}
                         </div>
                     {{/unless}}
-                </InputGroup>
-            </ContentPanel>
+                </Layout::Settings::Row>
+            </Layout::Settings::Section>
 
             {{! ── Automation ───────────────────────────────────────────────────── }}
-            <ContentPanel @title={{t "ledger-ui.s.automation"}} @open={{true}} @wrapperClass="bordered-classic">
-                <InputGroup @name={{t "ledger-ui.s.auto-send-on-creation"}}>
-                    <Toggle
-                        @isToggled={{this.auto_send_on_creation}}
-                        @label={{t "ledger-ui.s.automatically-email-the-invoice-to-the-customer"}}
-                        @onToggle={{fn (mut this.auto_send_on_creation)}}
-                    />
-                </InputGroup>
-            </ContentPanel>
+            <Layout::Settings::Section @icon="lightning" @title={{t "ledger-ui.s.automation"}} @description={{t "ledger-ui.s.st.automation-desc"}}>
+                <Layout::Settings::Row @label={{t "ledger-ui.s.auto-send-on-creation"}} @help={{t "ledger-ui.s.automatically-email-the-invoice-to-the-customer"}}>
+                    <Toggle @isToggled={{this.auto_send_on_creation}} aria-label={{t "ledger-ui.s.auto-send-on-creation"}} @onToggle={{fn (mut this.auto_send_on_creation)}} />
+                </Layout::Settings::Row>
+            </Layout::Settings::Section>
+        </Layout::Settings::Form>
+    {{else}}
+        <div class="flex items-center justify-center py-12">
+            <Spinner />
         </div>
-        <Spacer @height="600px" />
-    </div>
+    {{/if}}
+    <Spacer @height="200px" />
 </Layout::Section::Body>

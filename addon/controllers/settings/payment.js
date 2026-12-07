@@ -11,6 +11,8 @@ export default class SettingsPaymentController extends Controller {
     @service store;
 
     // ── Tracked settings fields ───────────────────────────────────────────────
+    /** True once the stored settings are loaded (the settings form baselines then). */
+    @tracked settingsLoaded = false;
     @tracked default_gateway_uuid = null;
     @tracked default_gateway = null;
     @tracked allow_partial_payments = false;
@@ -55,26 +57,36 @@ export default class SettingsPaymentController extends Controller {
         } catch (error) {
             this.notifications.serverError(error);
         }
+        this.settingsLoaded = true;
+    }
+
+    /** What the settings form tracks and what บันทึก sends. */
+    get settingsPayload() {
+        return {
+            default_gateway_uuid: this.default_gateway_uuid,
+            allow_partial_payments: this.allow_partial_payments,
+            auto_apply_wallet_credit: this.auto_apply_wallet_credit,
+            send_payment_receipt: this.send_payment_receipt,
+        };
+    }
+
+    /** cc-review-1 §9 Layout::Settings::Form: true = saved (the form shows "บันทึกแล้ว"); false keeps the bar. */
+    @action async save() {
+        try {
+            await this.fetch.post('settings/payment-settings', { paymentSettings: this.settingsPayload }, { namespace: 'ledger/int/v1' });
+            return true;
+        } catch (error) {
+            this.notifications.serverError(error);
+            return false;
+        }
+    }
+
+    @action reset() {
+        return this.getSettings.perform();
     }
 
     @task *saveSettings() {
-        try {
-            yield this.fetch.post(
-                'settings/payment-settings',
-                {
-                    paymentSettings: {
-                        default_gateway_uuid: this.default_gateway_uuid,
-                        allow_partial_payments: this.allow_partial_payments,
-                        auto_apply_wallet_credit: this.auto_apply_wallet_credit,
-                        send_payment_receipt: this.send_payment_receipt,
-                    },
-                },
-                { namespace: 'ledger/int/v1' }
-            );
-            this.notifications.success(this.intl.t('ledger-ui.s.payment-settings-saved'));
-        } catch (error) {
-            this.notifications.serverError(error);
-        }
+        if (yield this.save()) this.notifications.success(this.intl.t('ledger-ui.s.payment-settings-saved'));
     }
 
     // ── Actions ───────────────────────────────────────────────────────────────

@@ -13,6 +13,8 @@ export default class SettingsInvoiceController extends Controller {
     @service store;
 
     // ── Tracked settings fields ───────────────────────────────────────────────
+    /** True once the stored settings are loaded (the settings form baselines then). */
+    @tracked settingsLoaded = false;
     @tracked invoice_prefix = 'INV';
     @tracked default_currency = null; // null = "use company default"
     @tracked payment_terms_days = 30;
@@ -111,32 +113,42 @@ export default class SettingsInvoiceController extends Controller {
         } catch (error) {
             this.notifications.serverError(error);
         }
+        this.settingsLoaded = true;
+    }
+
+    /** What the settings form tracks and what บันทึก sends. */
+    get settingsPayload() {
+        return {
+            invoice_prefix: this.invoice_prefix,
+            // Persist null when no override chosen so backend knows
+            // to fall back to company default on future reads.
+            default_currency: this.default_currency || null,
+            payment_terms_days: this.payment_terms_days,
+            due_date_offset_days: this.due_date_offset_days,
+            default_notes: this.default_notes,
+            default_terms: this.default_terms,
+            auto_send_on_creation: this.auto_send_on_creation,
+            default_template_uuid: this.default_template_uuid,
+        };
+    }
+
+    /** cc-review-1 §9 Layout::Settings::Form: true = saved (the form shows "บันทึกแล้ว"); false keeps the bar. */
+    @action async save() {
+        try {
+            await this.fetch.post('settings/invoice-settings', { invoiceSettings: this.settingsPayload }, { namespace: 'ledger/int/v1' });
+            return true;
+        } catch (error) {
+            this.notifications.serverError(error);
+            return false;
+        }
+    }
+
+    @action reset() {
+        return this.getSettings.perform();
     }
 
     @task *saveSettings() {
-        try {
-            yield this.fetch.post(
-                'settings/invoice-settings',
-                {
-                    invoiceSettings: {
-                        invoice_prefix: this.invoice_prefix,
-                        // Persist null when no override chosen so backend knows
-                        // to fall back to company default on future reads.
-                        default_currency: this.default_currency || null,
-                        payment_terms_days: this.payment_terms_days,
-                        due_date_offset_days: this.due_date_offset_days,
-                        default_notes: this.default_notes,
-                        default_terms: this.default_terms,
-                        auto_send_on_creation: this.auto_send_on_creation,
-                        default_template_uuid: this.default_template_uuid,
-                    },
-                },
-                { namespace: 'ledger/int/v1' }
-            );
-            this.notifications.success(this.intl.t('ledger-ui.s.invoice-settings-saved'));
-        } catch (error) {
-            this.notifications.serverError(error);
-        }
+        if (yield this.save()) this.notifications.success(this.intl.t('ledger-ui.s.invoice-settings-saved'));
     }
 
     // ── Actions ───────────────────────────────────────────────────────────────
