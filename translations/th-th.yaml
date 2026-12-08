@@ -96,6 +96,8 @@ ledger-ui:
         balance-after: "ยอดคงเหลือหลังรายการ"
         balance-due: "ยอดค้างชำระ"
         balance-sheet: "งบดุล"
+        balanced: "สมดุล"
+        unbalanced: "ไม่สมดุล"
         bank-transfer: "โอนผ่านธนาคาร"
         base-currency: "สกุลเงินหลัก"
         bill-to: "เรียกเก็บจาก"

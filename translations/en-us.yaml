@@ -204,6 +204,8 @@ ledger-ui:
         balance-after: "Balance After"
         balance-due: "Balance Due"
         balance-sheet: "Balance Sheet"
+        balanced: "Balanced"
+        unbalanced: "Unbalanced"
         bank-transfer: "Bank Transfer"
         base-currency: "Base Currency"
         bill-to: "Bill To"

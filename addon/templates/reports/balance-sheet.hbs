@@ -13,16 +13,16 @@
                 <div>
                     <h2 class="text-lg font-semibold text-gray-900 dark:text-white">{{t "ledger-ui.s.balance-sheet"}}</h2>
                     {{#if this.data.as_of_date}}
-                        <p class="text-sm text-gray-500 mt-0.5">{{t "ledger-ui.s.as-of"}} {{format-date-fns this.data.as_of_date "MMMM d, yyyy"}}</p>
+                        <p class="text-sm text-gray-500 mt-0.5">{{t "ledger-ui.s.as-of"}} {{n-a (format-table-date this.data.as_of_date dateOnly=true)}}</p>
                     {{/if}}
                 </div>
-                <Badge @color={{if this.data.balanced "green" "red"}}>{{if this.data.balanced "Balanced" "Unbalanced"}}</Badge>
+                <Badge @color={{if this.data.balanced "green" "red"}}>{{if this.data.balanced (t "ledger-ui.s.balanced") (t "ledger-ui.s.unbalanced")}}</Badge>
             </div>
             {{#each
                 (array
-                    (hash label="Assets" items=this.data.assets total=this.data.total_assets)
-                    (hash label="Liabilities" items=this.data.liabilities total=this.data.total_liabilities)
-                    (hash label="Equity" items=this.data.equity total=this.data.total_equity)
+                    (hash label=(t "ledger-ui.s.assets") items=this.data.assets total=this.data.total_assets)
+                    (hash label=(t "ledger-ui.s.liabilities") items=this.data.liabilities total=this.data.total_liabilities)
+                    (hash label=(t "ledger-ui.s.equity") items=this.data.equity total=this.data.total_equity)
                 )
                 as |section|
             }}

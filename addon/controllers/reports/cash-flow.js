@@ -4,10 +4,12 @@ import { action } from '@ember/object';
 import { inject as service } from '@ember/service';
 import { isArray } from '@ember/array';
 import { task } from 'ember-concurrency';
+import formatTableDate from '@fleetbase/ember-ui/utils/format-table-date';
 
 export default class ReportsCashFlowController extends Controller {
     @service fetch;
     @service currentUser;
+    @service intl;
 
     @tracked data = null;
     @tracked dateRange = null;
@@ -32,7 +34,8 @@ export default class ReportsCashFlowController extends Controller {
             // Normalise: backend returns operating_activities.{items, net_flow}, etc.
             // Each item has {type, direction, currency, total, count}.
             // Template expects item.net (positive = inflow, negative = outflow).
-            const periodStr = raw.period?.from && raw.period?.to ? `${raw.period.from} – ${raw.period.to}` : null;
+            const day = (value) => formatTableDate(value, this.intl.primaryLocale, { dateOnly: true }) ?? value;
+            const periodStr = raw.period?.from && raw.period?.to ? `${day(raw.period.from)} – ${day(raw.period.to)}` : null;
             const mapFlowItems = (items) =>
                 (items ?? []).map((item) => ({
                     ...item,

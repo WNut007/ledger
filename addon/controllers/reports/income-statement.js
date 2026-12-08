@@ -4,10 +4,12 @@ import { action } from '@ember/object';
 import { inject as service } from '@ember/service';
 import { isArray } from '@ember/array';
 import { task } from 'ember-concurrency';
+import formatTableDate from '@fleetbase/ember-ui/utils/format-table-date';
 
 export default class ReportsIncomeStatementController extends Controller {
     @service fetch;
     @service currentUser;
+    @service intl;
 
     @tracked data = null;
     @tracked dateRange = null;
@@ -31,7 +33,8 @@ export default class ReportsIncomeStatementController extends Controller {
             }
             // Normalise: backend returns revenues/expenses (not revenue/expenses)
             // period is an object {from, to} not a string
-            const periodStr = raw.period?.from && raw.period?.to ? `${raw.period.from} – ${raw.period.to}` : null;
+            const day = (value) => formatTableDate(value, this.intl.primaryLocale, { dateOnly: true }) ?? value;
+            const periodStr = raw.period?.from && raw.period?.to ? `${day(raw.period.from)} – ${day(raw.period.to)}` : null;
             const mapItems = (arr) =>
                 (arr ?? []).map((item) => ({
                     ...item,

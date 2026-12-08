@@ -22,9 +22,9 @@
                     <h2 class="text-lg font-semibold text-gray-900 dark:text-white">{{t "ledger-ui.s.wallet-summary"}}</h2>
                     {{#if this.data.period}}
                         <p class="text-sm text-gray-500 mt-0.5">
-                            {{this.data.period.from}}
+                            {{or (format-table-date this.data.period.from dateOnly=true) this.data.period.from}}
                             &ndash;
-                            {{this.data.period.to}}
+                            {{or (format-table-date this.data.period.to dateOnly=true) this.data.period.to}}
                         </p>
                     {{/if}}
                 </div>

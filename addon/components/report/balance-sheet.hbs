@@ -4,7 +4,7 @@
         {{#if @data.as_of}}
             <span class="text-sm text-gray-500">{{t "ledger-ui.s.as-of"}} {{format-date-fns @data.as_of "MMMM d, yyyy"}}</span>
         {{/if}}
-        <Badge @color={{if @data.balanced "green" "red"}}>{{if @data.balanced "Balanced" "Unbalanced"}}</Badge>
+        <Badge @color={{if @data.balanced "green" "red"}}>{{if @data.balanced (t "ledger-ui.s.balanced") (t "ledger-ui.s.unbalanced")}}</Badge>
     </div>
 
     {{! Assets }}
