@@ -6,19 +6,24 @@ import { task } from 'ember-concurrency';
 
 const DEFAULT_PROPERTIES = {
     status: 'active',
-    currency: 'USD',
     type: 'asset',
 };
 
 export default class AccountingAccountsIndexNewController extends Controller {
     @service store;
+    @service currentUser;
     @service hostRouter;
     @service notifications;
     @service intl;
     @service events;
 
     @tracked overlay;
-    @tracked account = this.store.createRecord('ledger-account', DEFAULT_PROPERTIES);
+    @tracked account = this.store.createRecord('ledger-account', this.defaultProperties());
+
+    /** New records start in the company currency (round 2), not USD. */
+    defaultProperties() {
+        return { ...DEFAULT_PROPERTIES, currency: this.currentUser.company?.currency ?? 'THB' };
+    }
 
     get actionButtons() {
         return [];
@@ -45,6 +50,6 @@ export default class AccountingAccountsIndexNewController extends Controller {
     }
 
     @action resetForm() {
-        this.account = this.store.createRecord('ledger-account', DEFAULT_PROPERTIES);
+        this.account = this.store.createRecord('ledger-account', this.defaultProperties());
     }
 }

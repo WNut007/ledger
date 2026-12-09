@@ -48,6 +48,7 @@ export default class SettingsGatewaysIndexController extends Controller {
     @action async deleteGateway(gateway) {
         this.modalsManager.confirm({
             title: this.intl.t('ledger-ui.s.remove-payment-gateway'),
+            acceptButtonScheme: 'danger',
             body: this.intl.t('ledger-ui.s.remove-gateway-body', { name: gateway.name }),
             confirm: async (modal) => {
                 modal.startLoading();

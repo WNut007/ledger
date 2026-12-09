@@ -6,19 +6,24 @@ import { task } from 'ember-concurrency';
 
 const DEFAULT_PROPERTIES = {
     type: 'standard',
-    currency: 'USD',
     is_system_entry: false,
 };
 
 export default class AccountingJournalIndexNewController extends Controller {
     @service store;
+    @service currentUser;
     @service hostRouter;
     @service notifications;
     @service intl;
     @service events;
 
     @tracked overlay;
-    @tracked journalEntry = this.store.createRecord('ledger-journal', DEFAULT_PROPERTIES);
+    @tracked journalEntry = this.store.createRecord('ledger-journal', this.defaultProperties());
+
+    /** New records start in the company currency (round 2), not USD. */
+    defaultProperties() {
+        return { ...DEFAULT_PROPERTIES, currency: this.currentUser.company?.currency ?? 'THB' };
+    }
 
     get actionButtons() {
         return [];
@@ -45,6 +50,6 @@ export default class AccountingJournalIndexNewController extends Controller {
     }
 
     @action resetForm() {
-        this.journalEntry = this.store.createRecord('ledger-journal', DEFAULT_PROPERTIES);
+        this.journalEntry = this.store.createRecord('ledger-journal', this.defaultProperties());
     }
 }

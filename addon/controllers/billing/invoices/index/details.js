@@ -430,6 +430,7 @@ export default class BillingInvoicesIndexDetailsController extends Controller {
         const invoice = this.model;
         this.modalsManager.confirm({
             title: this.intl.t('ledger-ui.s.void-invoice-title', { number: invoice.number }),
+            acceptButtonScheme: 'danger',
             body: this.intl.t('ledger-ui.s.void-invoice-body'),
             confirm: async (modal) => {
                 modal.startLoading();

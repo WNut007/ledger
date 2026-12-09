@@ -76,6 +76,7 @@ export default class PaymentsGatewaysDetailsController extends Controller {
         const gateway = this.model;
         this.modalsManager.confirm({
             title: this.intl.t('ledger-ui.s.delete-gateway-title', { name: gateway.name }),
+            acceptButtonScheme: 'danger',
             body: this.intl.t('ledger-ui.s.cannot-be-undone'),
             confirm: async (modal) => {
                 modal.startLoading();

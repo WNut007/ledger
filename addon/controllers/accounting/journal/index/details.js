@@ -35,6 +35,7 @@ export default class AccountingJournalIndexDetailsController extends Controller 
         const entry = this.model;
         this.modalsManager.confirm({
             title: this.intl.t('ledger-ui.s.delete-journal-entry'),
+            acceptButtonScheme: 'danger',
             body: this.intl.t('ledger-ui.s.cannot-be-undone'),
             confirm: async (modal) => {
                 modal.startLoading();
