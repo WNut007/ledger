@@ -38,7 +38,7 @@ class WalletControllerService extends WalletService
         $this->gatewayResponse = GatewayResponse::pending('gateway-pending', data: ['payment_url' => 'https://pay.test']);
     }
 
-    public function getOrCreateWallet(Model $subject, string $currency = 'USD'): Wallet
+    public function getOrCreateWallet(Model $subject, ?string $currency = null): Wallet
     {
         $this->calls[] = ['getOrCreateWallet', $subject->getAttribute('uuid'), $currency];
 

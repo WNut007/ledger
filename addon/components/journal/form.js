@@ -32,17 +32,17 @@ export default class JournalFormComponent extends Component {
         }
     }
 
+    /**
+     * Only the account ids go on the journal entry. The model's debit_account_name / _code (and credit_) are read-only
+     * getters over the saved account; assigning them threw on pick. The form shows the picked account's code itself.
+     */
     @action setDebitAccount(account) {
         this.debitAccount = account;
         this.args.resource.debit_account_uuid = account?.id ?? null;
-        this.args.resource.debit_account_name = account?.name ?? null;
-        this.args.resource.debit_account_code = account?.code ?? null;
     }
 
     @action setCreditAccount(account) {
         this.creditAccount = account;
         this.args.resource.credit_account_uuid = account?.id ?? null;
-        this.args.resource.credit_account_name = account?.name ?? null;
-        this.args.resource.credit_account_code = account?.code ?? null;
     }
 }

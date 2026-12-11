@@ -12,6 +12,7 @@ export default class LedgerAccountModel extends Model {
     @attr('string') currency;
     @attr('string') balance;
     @attr('string') description;
+    @attr('boolean') is_system_account;
     @attr('raw') meta;
     @attr('date') created_at;
     @attr('date') updated_at;

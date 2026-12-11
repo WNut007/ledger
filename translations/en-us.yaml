@@ -110,6 +110,7 @@ ledger-ui:
     s:
         st:
           default-currency-placeholder: 'Default: {currency}'
+          system-account-no-delete: 'System accounts cannot be deleted: {names}'
           invoice-subtitle: 'Numbering, currency, text and template for new invoices'
           numbering-desc: How new invoices are numbered
           currency-terms-desc: The currency and payment terms filled in for you

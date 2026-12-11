@@ -61,6 +61,21 @@ if (class_exists('Illuminate\Container\Container') && class_exists('Illuminate\S
         $app->singleton('cache', fn () => new Illuminate\Cache\Repository(new Illuminate\Cache\ArrayStore()));
     }
 
+    // When laravel/framework is installed (other packages pull it in), its session() helper is defined before the
+    // fallback below and resolves the container's `session`: give it an in-memory store.
+    if (!$app->bound('session') && class_exists('Illuminate\Session\Store') && class_exists('Illuminate\Session\ArraySessionHandler')) {
+        $app->instance('session', new Illuminate\Session\Store('testing', new Illuminate\Session\ArraySessionHandler(120)));
+    }
+
+    // Same case for response(): the framework helper resolves the ResponseFactory contract. json() needs neither the
+    // view factory nor the redirector, so the real factory is made without its constructor.
+    if (!$app->bound('Illuminate\Contracts\Routing\ResponseFactory') && class_exists('Illuminate\Routing\ResponseFactory')) {
+        $app->instance(
+            'Illuminate\Contracts\Routing\ResponseFactory',
+            (new ReflectionClass('Illuminate\Routing\ResponseFactory'))->newInstanceWithoutConstructor()
+        );
+    }
+
     if (!$app->bound('responsecache')) {
         if (!class_exists('Fleetbase\TestSupport\ResponseCacheManager')) {
             eval('namespace Fleetbase\TestSupport; class ResponseCacheManager { public function clear(): bool { return true; } }');

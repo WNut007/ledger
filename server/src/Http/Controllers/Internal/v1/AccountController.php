@@ -2,6 +2,7 @@
 
 namespace Fleetbase\Ledger\Http\Controllers\Internal\v1;
 
+use Fleetbase\Http\Requests\Internal\BulkDeleteRequest;
 use Fleetbase\Ledger\Http\Controllers\LedgerResourceController;
 use Fleetbase\Ledger\Http\Resources\v1\Account as AccountResource;
 use Fleetbase\Ledger\Models\Account;
@@ -17,6 +18,60 @@ class AccountController extends LedgerResourceController
      * @var string
      */
     public $resource = 'account';
+
+    /**
+     * Delete one account, unless it is a system account (cash, revenue, receivables ... that the ledger posts to).
+     *
+     * @return \Illuminate\Http\Response|JsonResponse
+     */
+    public function deleteRecord($id, Request $request)
+    {
+        $refused = $this->refuseSystemAccounts([$id]);
+        if ($refused) {
+            return $refused;
+        }
+
+        return parent::deleteRecord($id, $request);
+    }
+
+    /**
+     * Delete several accounts. Nothing is deleted when any of them is a system account.
+     *
+     * @return \Illuminate\Http\Response|JsonResponse
+     */
+    public function bulkDelete(BulkDeleteRequest $request)
+    {
+        $refused = $this->refuseSystemAccounts((array) $request->input('ids', []));
+        if ($refused) {
+            return $refused;
+        }
+
+        return parent::bulkDelete($request);
+    }
+
+    /**
+     * A 422 naming the caller's system accounts among the given ids (uuid or public id), or null when there are none.
+     */
+    protected function refuseSystemAccounts(array $ids): ?JsonResponse
+    {
+        $ids = array_values(array_filter($ids, fn ($id) => is_string($id) && $id !== ''));
+        if (!$ids) {
+            return null;
+        }
+
+        $system = Account::where('company_uuid', session('company'))
+            ->where('is_system_account', true)
+            ->where(fn ($q) => $q->whereIn('uuid', $ids)->orWhereIn('public_id', $ids))
+            ->get(['code', 'name']);
+
+        if ($system->isEmpty()) {
+            return null;
+        }
+
+        $names = $system->map(fn ($account) => $account->code ?: $account->name)->implode(', ');
+
+        return response()->json(['errors' => ['System accounts cannot be deleted: ' . $names]], 422);
+    }
 
     /**
      * Recalculate and update the balance for an account.

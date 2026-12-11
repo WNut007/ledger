@@ -2,6 +2,7 @@ ledger-ui:
     s:
         st:
           default-currency-placeholder: 'ค่าเริ่มต้น: {currency}'
+          system-account-no-delete: 'ลบบัญชีระบบไม่ได้: {names}'
           invoice-subtitle: เลขที่ สกุลเงิน ข้อความ และแม่แบบที่ใช้กับใบแจ้งหนี้ใหม่
           numbering-desc: รูปแบบเลขที่ของใบแจ้งหนี้ใหม่
           currency-terms-desc: สกุลเงินและระยะเวลาชำระที่ใส่ให้อัตโนมัติ

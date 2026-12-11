@@ -355,3 +355,47 @@ test('account and journal resources expose complete persisted shapes', function 
         ->and($journalPayload['debit_account'])->toBeInstanceOf(AccountResource::class)
         ->and($journalPayload['credit_account'])->toBeInstanceOf(AccountResource::class);
 });
+
+class AccountingControllerSystemGuard extends AccountController
+{
+    public function refused(array $ids): ?Illuminate\Http\JsonResponse
+    {
+        return $this->refuseSystemAccounts($ids);
+    }
+}
+
+test('a system account cannot be deleted by uuid or public id, and stays', function () {
+    $cash = accountingControllerAccount(['uuid' => 'system-cash', 'public_id' => 'account_cash', 'code' => 'CASH-DEFAULT', 'is_system_account' => true]);
+
+    foreach (['system-cash', 'account_cash'] as $id) {
+        $response = (new AccountController())->deleteRecord($id, new Request());
+        expect($response->getStatusCode())->toBe(422)
+            ->and(accountingControllerJson($response))->toBe(['errors' => ['System accounts cannot be deleted: CASH-DEFAULT']]);
+    }
+
+    expect(Account::whereKey($cash->uuid)->exists())->toBeTrue();
+});
+
+test('bulk delete with any system account deletes nothing and names the system accounts', function () {
+    accountingControllerAccount(['uuid' => 'system-revenue', 'code' => 'REV-DEFAULT', 'is_system_account' => true]);
+    accountingControllerAccount(['uuid' => 'user-made', 'code' => 'MISC-1']);
+
+    $request  = Fleetbase\Http\Requests\Internal\BulkDeleteRequest::create('/', 'DELETE', ['ids' => ['user-made', 'system-revenue']]);
+    $response = (new AccountController())->bulkDelete($request);
+
+    expect($response->getStatusCode())->toBe(422)
+        ->and(accountingControllerJson($response))->toBe(['errors' => ['System accounts cannot be deleted: REV-DEFAULT']])
+        ->and(Account::whereIn('uuid', ['user-made', 'system-revenue'])->count())->toBe(2);
+});
+
+test('the system-account guard ignores user accounts, other companies and empty ids', function () {
+    accountingControllerAccount(['uuid' => 'user-made', 'code' => 'MISC-1']);
+    accountingControllerAccount(['uuid' => 'foreign-system', 'company_uuid' => 'another-company', 'is_system_account' => true]);
+
+    $guard = new AccountingControllerSystemGuard();
+
+    expect($guard->refused(['user-made']))->toBeNull()
+        ->and($guard->refused(['foreign-system']))->toBeNull()
+        ->and($guard->refused(['', null]))->toBeNull()
+        ->and($guard->refused([]))->toBeNull();
+});
